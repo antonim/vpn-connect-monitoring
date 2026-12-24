@@ -28,7 +28,6 @@
   .bonus { margin-bottom: 24px; }
   section { background: var(--card); border: 1px solid var(--line);
             border-radius: 10px; padding: 20px; margin-bottom: 12px; }
-  section.mine { border-color: var(--accent); }
   .top { display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
          justify-content: space-between; }
   .meta { color: var(--muted); font-size: 14px; }
@@ -102,15 +101,13 @@
   </footer>
 </main>
 <script>
-  // Подсветить систему посетителя.
+  // Сразу раскрыть инструкцию для системы посетителя.
   const ua = navigator.userAgent;
   const mine = /Windows/.test(ua) ? "windows"
     : /Macintosh/.test(ua) ? "mac"
     : /Linux/.test(ua) && !/Android/.test(ua) ? "ubuntu" : null;
   if (mine) {
-    const card = document.getElementById(mine);
-    card.classList.add("mine");
-    card.querySelector("details").open = true;
+    document.getElementById(mine).querySelector("details").open = true;
   }
 
   // Версии систем выходят в разных релизах, поэтому для каждой берём самый
