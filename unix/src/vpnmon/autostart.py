@@ -37,12 +37,15 @@ def _bundle_launcher():
     Для автозапуска это лучший вариант из возможных: путь не зависит
     ни от PATH, ни от того, какой интерпретатор окажется первым, а сам
     пакет человек может перенести в «Программы» и не думать о нём.
+
+    Скрипт запуска лежит в Contents/Resources: в Contents/MacOS обязан
+    быть Mach-O, там applet (см. build-macos.sh).
     """
     bundle = bundle_path()
     if not bundle:
         return None
 
-    launcher = os.path.join(bundle, "Contents", "MacOS", APP_ID)
+    launcher = os.path.join(bundle, "Contents", "Resources", APP_ID)
     return launcher if os.path.exists(launcher) else None
 
 
@@ -160,13 +163,16 @@ def _enable_macos():
         fh.write(content)
     os.replace(tmp, PLIST_PATH)
 
-    # Перезагружаем агент, чтобы правки подхватились без выхода из системы.
-    _launchctl(["unload", PLIST_PATH])
-    _launchctl(["load", "-w", PLIST_PATH])
+    # Агент здесь намеренно не загружаем: из-за RunAtLoad это тут же
+    # запустило бы вторую копию рядом с работающей. При входе в систему
+    # launchd прочитает файл сам. Снимаем только возможный запрет,
+    # оставшийся от прежних версий, — те выключали через unload -w.
+    _launchctl(["enable", "gui/%d/%s" % (os.getuid(), LABEL)])
 
 
 def _disable_macos():
-    _launchctl(["unload", "-w", PLIST_PATH])
+    # Без unload: если программу поднял сам агент, он завершил бы её
+    # вместе со снятием галочки. Без файла запуска при входе не будет.
     try:
         os.remove(PLIST_PATH)
     except OSError:

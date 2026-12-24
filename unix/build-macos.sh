@@ -89,7 +89,11 @@ copy_package "$contents/Resources/lib"
 # весит несколько килобайт против сотни у .icns, и рисунок не может
 # разойтись с кодом, который его создаёт.
 if python3 "$here/macos/make-icon.py" "$contents/Resources/AppIcon.icns"; then
-    rm -f "$contents/Resources/applet.icns"
+    # osacompile из новых macOS кладёт ещё и Assets.car со своим значком
+    # и ссылается на него ключом CFBundleIconName. Тот главнее
+    # CFBundleIconFile, и вместо нашего значка виден свиток скрипта.
+    rm -f "$contents/Resources/applet.icns" "$contents/Resources/Assets.car"
+    plutil -remove CFBundleIconName "$contents/Info.plist" 2>/dev/null || true
     icon_key="AppIcon"
 else
     echo "ВНИМАНИЕ: значок собрать не удалось, останется стандартный" >&2

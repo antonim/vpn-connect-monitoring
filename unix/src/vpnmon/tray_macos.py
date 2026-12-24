@@ -16,13 +16,14 @@ macOS взять негде, а тянуть ради значка виртуа�
 """
 
 import ctypes
+import fcntl
 import os
 import subprocess
 import time
 import traceback
 
 from . import autostart, history, notify, report, sound, vpn
-from .config import CONFIG_PATH, Config
+from .config import CONFIG_DIR, CONFIG_PATH, Config
 from .monitor import Monitor
 from .objc_bridge import (
     BOOL,
@@ -67,6 +68,9 @@ TAG_QUIT = 7
 # состояния сами добраться не могут — поэтому ссылка лежит здесь.
 _controller = None
 _target_class = None
+
+# Файл блокировки держим открытым, пока жив процесс.
+_lock_file = None
 
 
 def _report_failure(where, exc):
@@ -347,7 +351,35 @@ class MenuBarApp(object):
             self._set_state(self.pause_entry, False)
 
 
+def _acquire_lock():
+    """Не дать запустить вторую копию: False, если значок уже поднят.
+
+    Автозапуск и двойной щелчок по программе легко совпадают, а две
+    копии — это два значка, двойные уведомления и общий журнал.
+    Блокировку система снимает сама при любом завершении процесса.
+    """
+    global _lock_file
+
+    try:
+        os.makedirs(CONFIG_DIR, exist_ok=True)
+        _lock_file = open(os.path.join(CONFIG_DIR, "tray.lock"), "w")
+    except OSError:
+        return True  # нет доступа к каталогу — это не повод не работать
+
+    try:
+        fcntl.flock(_lock_file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        return False
+    except OSError:
+        pass
+    return True
+
+
 def run(open_settings=False):
+    if not _acquire_lock():
+        print("Программа уже запущена — значок в строке меню.")
+        return
+
     # Пул нужен всему, что создаётся до запуска цикла событий: без него
     # автоосвобождаемые объекты некому принять.
     pool = new("NSAutoreleasePool")

@@ -60,6 +60,8 @@ _objc.class_addMethod.restype = BOOL
 _objc.class_addMethod.argtypes = [CLASS, SEL, ctypes.c_void_p, ctypes.c_char_p]
 _objc.class_getInstanceMethod.restype = ctypes.c_void_p
 _objc.class_getInstanceMethod.argtypes = [CLASS, SEL]
+_objc.method_getImplementation.restype = ctypes.c_void_p
+_objc.method_getImplementation.argtypes = [ctypes.c_void_p]
 _objc.method_setImplementation.restype = ctypes.c_void_p
 _objc.method_setImplementation.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
 
@@ -173,7 +175,12 @@ def set_bundle_identifier(identifier):
     Без подмены уведомления приходят от «Python» с его ракетой.
 
     Подменяется реализация -[NSBundle bundleIdentifier] внутри своего
-    процесса; на другие программы это не влияет. Идентификатор должен
+    процесса; на другие программы это не влияет. Подмена касается
+    только главного бандла: остальные отвечают как прежде. Системные
+    фреймворки ищут по идентификатору собственные ресурсы, и если свой
+    назвать чужим именем, macOS 27 роняет процесс через пару секунд
+    после появления значка — AppKit не находит оформление
+    (appearance != nil). Идентификатор должен
     принадлежать зарегистрированному в системе приложению, иначе центр
     уведомлений отбрасывает сообщение молча.
 
@@ -185,17 +192,23 @@ def set_bundle_identifier(identifier):
     if not method:
         return False
 
+    main_bundle = msg(cls("NSBundle"), "mainBundle")
+    fake = retain(nsstring(identifier))
+
     prototype = ctypes.CFUNCTYPE(ID, ID, SEL)
+    original = prototype(_objc.method_getImplementation(method))
     # Замыкание держим и в глобальной переменной, и в _keepalive:
     # Objective-C хранит только сырой указатель и о сборщике мусора
     # не знает, а собранная функция уронила бы процесс при вызове.
-    _bundle_identifier_imp = prototype(lambda _self, _cmd: nsstring(identifier))
+    _bundle_identifier_imp = prototype(
+        lambda self_, cmd: fake if self_ == main_bundle else original(self_, cmd)
+    )
     _keepalive.append(_bundle_identifier_imp)
 
     _objc.method_setImplementation(
         method, ctypes.cast(_bundle_identifier_imp, ctypes.c_void_p)
     )
-    return pystring(msg(msg(cls("NSBundle"), "mainBundle"), "bundleIdentifier")) == identifier
+    return pystring(msg(main_bundle, "bundleIdentifier")) == identifier
 
 
 _bundle_identifier_imp = None
