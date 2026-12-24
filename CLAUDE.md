@@ -22,7 +22,9 @@
   прежних версиях.
 
 Если релиз не содержит файлов для всех трёх систем, создавать его с
-`--latest=false`: README ссылается на `releases/latest`.
+`--latest=false`, чтобы `releases/latest` не вёл на неполный набор файлов.
+В README ссылаться на страницу (`#windows`, `#mac`, `#ubuntu`),
+а не на `releases/latest`.
 
 После каждого релиза:
 

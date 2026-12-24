@@ -8,7 +8,7 @@
 
 ## Установка на Ubuntu / Debian
 
-**[Скачать .deb](https://github.com/antonim/vpn-connect-monitoring/releases/latest)**, затем:
+**[Скачать .deb](https://antonim.github.io/vpn-connect-monitoring/#ubuntu)**, затем:
 
 ```bash
 sudo apt install ./vpn-connect-monitoring_*_all.deb
@@ -22,7 +22,7 @@ sudo apt install ./vpn-connect-monitoring_*_all.deb
 
 ## Установка на macOS
 
-**[Скачать образ](https://github.com/antonim/vpn-connect-monitoring/releases/latest)**,
+**[Скачать образ](https://antonim.github.io/vpn-connect-monitoring/#mac)**,
 открыть двойным щелчком и перетащить «VPN Connect Monitoring» на ярлык
 «Программы» в том же окне. Рядом лежит папка «Для терминала» — она нужна
 только тем, кому нужна команда в терминале:

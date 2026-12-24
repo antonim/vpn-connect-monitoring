@@ -9,11 +9,13 @@
 
 ## Скачать
 
+**[Страница скачивания](https://antonim.github.io/vpn-connect-monitoring/)** — всегда последние версии для всех систем.
+
 | Система | Файл | Требования |
 |---|---|---|
-| Windows 10 / 11 | **[VpnConnectMonitoring.exe](https://github.com/antonim/vpn-connect-monitoring/releases/latest)** | нет, .NET Framework 4.8 уже в системе |
-| Ubuntu / Debian | **[vpn-connect-monitoring_*.deb](https://github.com/antonim/vpn-connect-monitoring/releases/latest)** | `sudo apt install ./файл.deb` |
-| macOS 10.13+ | **[vpn-connect-monitoring-*-macos.dmg](https://github.com/antonim/vpn-connect-monitoring/releases/latest)** | python3; открыть образ, перетащить на «Программы» |
+| Windows 10 / 11 | **[VpnConnectMonitoring.exe](https://antonim.github.io/vpn-connect-monitoring/#windows)** | нет, .NET Framework 4.8 уже в системе |
+| Ubuntu / Debian | **[vpn-connect-monitoring_*.deb](https://antonim.github.io/vpn-connect-monitoring/#ubuntu)** | `sudo apt install ./файл.deb` |
+| macOS 10.13+ | **[vpn-connect-monitoring-*-macos.dmg](https://antonim.github.io/vpn-connect-monitoring/#mac)** | python3; открыть образ, перетащить на «Программы» |
 
 Права администратора не нужны ни в одной из систем: настройки
 и автозапуск пишутся в профиль пользователя.

@@ -6,7 +6,7 @@
 
 ## Для коллег: установка
 
-**[Скачать VpnConnectMonitoring.exe](https://github.com/antonim/vpn-connect-monitoring/releases/latest)** — один файл, ничего доустанавливать не нужно.
+**[Скачать VpnConnectMonitoring.exe](https://antonim.github.io/vpn-connect-monitoring/#windows)** — один файл, ничего доустанавливать не нужно.
 
 1. Запустить `VpnConnectMonitoring.exe`.
 2. При первом запуске сразу откроется окно настроек. Выбрать своё
